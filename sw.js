@@ -1,5 +1,5 @@
 // Naikkan VERSI setiap kali fail portal dikemas kini.
-const VERSI = 'disiplin-0.6';
+const VERSI = 'disiplin-0.7';
 const FAIL = ['./', 'index.html', 'tetapan.js', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png'];
 
 self.addEventListener('install', (e) => {
