@@ -1,6 +1,6 @@
 // Naikkan VERSI setiap kali fail portal dikemas kini.
-const VERSI = 'disiplin-0.11';
-const FAIL = ['watak-bilik.js', 'jam-bilik.js', './pengawal.js', './', 'index.html', 'tetapan.js', 'identiti-bilik.js', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png'];
+const VERSI = 'disiplin-0.12';
+const FAIL = ['watak-bilik.js', 'jam-bilik.js', 'sembang-sm.js', './pengawal.js', './', 'index.html', 'tetapan.js', 'identiti-bilik.js', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSI).then((c) => c.addAll(FAIL)).then(() => self.skipWaiting()));
