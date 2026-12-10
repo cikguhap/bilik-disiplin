@@ -1,5 +1,5 @@
 // Naikkan VERSI setiap kali fail portal dikemas kini.
-const VERSI = 'disiplin-0.10';
+const VERSI = 'disiplin-0.11';
 const FAIL = ['watak-bilik.js', 'jam-bilik.js', './pengawal.js', './', 'index.html', 'tetapan.js', 'identiti-bilik.js', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png'];
 
 self.addEventListener('install', (e) => {
