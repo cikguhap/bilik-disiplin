@@ -1,5 +1,7 @@
 // Susun atur Bilik Disiplin: ukuran, pintu, halangan dan kawasan jejak sama seperti versi asal supaya semua laluan kekal.
 const PI = Math.PI;
+/** Warna kulit cerah untuk semua watak NPC. */
+export const CERAH = '#f3cfae';
 export const TINGGI = 3.4, LEBAR_PINTU = 1.9, TINGGI_PINTU = 2.5, LORONG = 0.45;
 export const SOFA = [{ x1: -3.9, x2: -2.1, z1: 1.9, z2: 3.1 }, { x1: 2.1, x2: 3.9, z1: 1.9, z2: 3.1 }];
 export const BIDANG = [{ id: 'disiplin', nama: 'Guru Disiplin', sub: 'Lima unit disiplin', warna: '#2563eb', x: -6, z: 0, ry: PI / 2 }, { id: 'pengawas', nama: 'Pengawas', sub: 'Lembaga Pengawas', warna: '#b45309', x: 6, z: 0, ry: -PI / 2 }];
@@ -13,15 +15,15 @@ export const JARAK = { disiplin: 2.62, pengawas: 2.05 };
 // Dua guru bagi setiap unit, berdiri di kiri dan kanan skrin unit mereka sebagai hologram
 const L = (kepala, baju, kulit, o) => ({ k: 'L', jenis: 'lelaki', kepala, baju, kulit, ...o }), W = (jenis, kepala, baju, kulit, o) => ({ k: 'P', jenis, kepala, baju, kulit, ...o });
 export const KETUA = [
-  ['redzuan', 0, 'Cikgu Redzuan', L('rambut-pendek', 'l-santai', '#9a6844')], ['daniel', 0, 'Cikgu Daniel', L('rambut-tepi', 'l-formal', '#c68e62')],
-  ['martha', 1, 'Tc Martha', W('rambut', 'rambut-bob-lembut', 'p-martha', '#e0b089')], ['eliya', 1, 'Miss Eliya', W('rambut', 'rambut-panjang', 'p-blaus', '#f3cfae')],
-  ['saniy', 2, 'Sir Saniy', L('rambut-pacak', 'l-separuh', '#9a6844')], ['rusyaidi', 2, 'Cikgu Rusyaidi', L('rambut-pendek', 'l-moden', '#c68e62')],
-  ['erni', 3, 'Cikgu Erni Sawihi', W('tudung', 'tudung-bawal', 'kurung-sulam', '#e0b089')], ['amyrah', 3, 'Ustazah Amyrah', W('tudung', 'tudung-labuh', 'kurung-labuh', '#e0b089')],
-  ['henry', 4, 'Sir Henry', L('rambut-tepi', 'l-sut', '#c68e62')], ['nurul', 4, 'Cikgu Nurul', W('tudung', 'tudung-shawl', 'kurung-klasik', '#e0b089')],
+  ['redzuan', 0, 'Cikgu Redzuan', L('rambut-pendek', 'l-santai', CERAH)], ['daniel', 0, 'Cikgu Daniel', L('rambut-tepi', 'l-formal', CERAH)],
+  ['martha', 1, 'Tc Martha', W('rambut', 'rambut-bob-lembut', 'p-martha', CERAH)], ['eliya', 1, 'Miss Eliya', W('tudung', 'tudung-bawal+#9db8c9', 'kurung-songket', CERAH)],
+  ['saniy', 2, 'Sir Saniy', L('rambut-pacak', 'l-separuh', CERAH)], ['rusyaidi', 2, 'Cikgu Rusyaidi', L('rambut-pendek', 'l-moden', CERAH)],
+  ['erni', 3, 'Cikgu Erni Sawihi', W('tudung', 'tudung-bawal', 'kurung-sulam', CERAH)], ['amyrah', 3, 'Ustazah Amyrah', W('tudung', 'tudung-labuh', 'kurung-labuh', CERAH)],
+  ['henry', 4, 'Sir Henry', L('rambut-tepi', 'l-sut', CERAH)], ['nurul', 4, 'Cikgu Nurul', W('tudung', 'tudung-shawl', 'kurung-klasik', CERAH)],
 ].map(([id, u, nama, watak], i) => ({ id, bilik: 'disiplin', unit: SUBJEK.disiplin[u], nama, peranan: SUBJEK.disiplin[u], watak, pos: { x: (u - 2) * JARAK.disiplin + (i % 2 ? 0.98 : -0.98), z: -3.02 } }));
 /** Pengawas bertugas di meja Bilik Pengawas: x, z dan arah setempat bilik. */
 export const MEJA_PENGAWAS = { x: 2.05, z: 1.45, l: 2.5, d: 1.15 };
-export const PENGAWAS = [['L', 'rambut-pendek', '#c68e62', -0.8, -1], ['P', 'tudung-bawal', '#e0b089', 0, -1], ['L', 'rambut-tepi', '#9a6844', 0.8, -1], ['P', 'tudung-sarung', '#c68e62', -0.8, 1], ['L', 'rambut-pendek', '#9a6844', 0, 1], ['P', 'tudung-bawal', '#f3cfae', 0.8, 1]]
+export const PENGAWAS = [['L', 'rambut-pendek', CERAH, -0.8, -1], ['P', 'tudung-bawal', CERAH, 0, -1], ['L', 'rambut-tepi', CERAH, 0.8, -1], ['P', 'tudung-sarung', CERAH, -0.8, 1], ['L', 'rambut-pendek', CERAH, 0, 1], ['P', 'tudung-bawal', CERAH, 0.8, 1]]
   .map(([k, kepala, kulit, x, e]) => ({ watak: { k, jenis: k === 'L' ? 'lelaki' : 'tudung', kepala, baju: k === 'L' ? 'seragam-l-pengawas' : 'seragam-p-pengawas', kulit }, x, e }));
 /** Titik setempat bilik -> titik dunia. */
 export function keDunia(b, x, z) { const c = Math.cos(b.ry), s = Math.sin(b.ry); return { x: b.x + x * c + z * s, z: b.z - x * s + z * c }; }
