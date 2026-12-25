@@ -1,4 +1,4 @@
-# Bilik Disiplin 1.1.0 (grafik baharu)
+# Bilik Disiplin 1.2.0 (grafik baharu)
 
 - `src/susun.js`: bilik, pintu, unit, guru unit dan tempat duduk pengawas. `src/dunia.js`: semua ruang. `src/dialog.js`: persona dan jawapan kata kunci (kandungan asal). `src/data.js`: pelayan Apps Script, statistik dan senarai murid. `src/orang.js`: penyesuai avatar. `src/bilik.js`: pergerakan, hologram, perbualan, Aksi, sesi.
 - Guru unit ialah hologram: muncul apabila skrin unit ditekan (`munculkan`), hilang apabila pemain menjauh.
@@ -10,6 +10,12 @@
 - Semua NPC berkulit cerah (`CERAH` dalam `susun.js`, `cerahkan` dalam `orang.js`); NPC wanita bertudung kecuali Teacher Martha.
 - Petak lantai bercahaya semasa berjalan dibuang.
 - Pengawas bertugas menggunakan butiran penuh; tersembunyi apabila kamera terlalu dekat.
+
+## 1.2.0
+
+- Tangan mencapai: jari terbuka semula jadi, sebaris dengan lengan (`R.capai`: buka, ikut, sebaris, siku dalam avatar.js).
+- Duduk: gaya rawak tanpa gerakan berbual (lelaki 4, perempuan 4; `DUDUK` dan `gayaDuduk` dalam avatar.js). `R.sandaran` = ada penyandar, `R.meja` = duduk bekerja.
+- Kamera beralih ke hadapan semasa duduk di sofa.
 
 ## 1.1.0 (dilancarkan)
 - Halaman utama (`index.html`) kini menggunakan grafik baharu; `baharu/` hanya mengalih ke halaman utama. Modul kekal dalam `baharu/src/`.
