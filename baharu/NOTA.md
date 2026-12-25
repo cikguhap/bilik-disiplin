@@ -22,3 +22,7 @@
 - Versi asal 0.13 disimpan di `lama/` (dan pada cabang `3d-asal`). Jangan dipadam; `watak-bilik.js`, `rakan-bilik.js` dan `lagu/` masih digunakannya.
 - Untuk kembali ke versi asal: salin `lama/index.html` ke `index.html` dan buang dua baris `<base>` serta `noindex`.
 - Naikkan `?v=` dalam peta import dan `VERSI` dalam `sw.js` setiap kali modul berubah.
+
+## 1.3.0 (menyentuh skrin dan fail)
+
+- Menyentuh skrin dengan telunjuk, siku bengkok; avatar melangkah sedikit ke depan.
