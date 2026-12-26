@@ -18,8 +18,8 @@ export const KETUA = [
   ['redzuan', 0, 'Cikgu Redzuan', L('rambut-pendek', 'l-santai', CERAH)], ['daniel', 0, 'Cikgu Daniel', L('rambut-tepi', 'l-formal', CERAH)],
   ['martha', 1, 'Tc Martha', W('rambut', 'rambut-bob-lembut', 'p-martha', CERAH)], ['eliya', 1, 'Miss Eliya', W('tudung', 'tudung-bawal+#9db8c9', 'kurung-songket', CERAH)],
   ['saniy', 2, 'Sir Saniy', L('rambut-pacak', 'l-separuh', CERAH)], ['rusyaidi', 2, 'Cikgu Rusyaidi', L('rambut-pendek', 'l-moden', CERAH)],
-  ['erni', 3, 'Cikgu Erni Sawihi', W('tudung', 'tudung-bawal', 'kurung-sulam', CERAH)], ['amyrah', 3, 'Ustazah Amyrah', W('tudung', 'tudung-labuh', 'kurung-labuh', CERAH)],
-  ['henry', 4, 'Sir Henry', L('rambut-tepi', 'l-sut', CERAH)], ['nurul', 4, 'Cikgu Nurul', W('tudung', 'tudung-shawl', 'kurung-klasik', CERAH)],
+  ['erni', 3, 'Cikgu Erni Sawihi', W('tudung', 'tudung-bawal', 'kurung-sulam', CERAH)], ['amyrah', 3, 'Ustazah Amyrah', W('tudung', 'tudung-labuh', 'kurung-labuh', CERAH, { kasut: 'loaferP#4a3a34' })],
+  ['henry', 4, 'Sir Henry', L('rambut-tepi', 'l-sut', CERAH, { kasut: 'monk#33201a' })], ['nurul', 4, 'Cikgu Nurul', W('tudung', 'tudung-shawl', 'kurung-klasik', CERAH)],
 ].map(([id, u, nama, watak], i) => ({ id, bilik: 'disiplin', unit: SUBJEK.disiplin[u], nama, peranan: SUBJEK.disiplin[u], watak, pos: { x: (u - 2) * JARAK.disiplin + (i % 2 ? 0.98 : -0.98), z: -3.02 } }));
 /** Pengawas bertugas di meja Bilik Pengawas: x, z dan arah setempat bilik. */
 export const MEJA_PENGAWAS = { x: 2.05, z: 1.45, l: 2.5, d: 1.15 };

@@ -245,13 +245,13 @@ function muatGuru(unit) {
 const bertugas = [];
 function muatPengawas() {
   if (bertugas.length) return; dunia.pengawas.slice(0, tahap > 1 ? 6 : 4).forEach((p, j) => {
-    const w = orang({ ...p.watak, npc: 1 }, { ringan: TELEFON || tahap < 2 }), n = { w, j, tp: p.tp, kerusi: p.kerusi, undur: 0, tunda: 0 }; w.tunjukLabel(false); w.g.position.set(p.tp.duduk.x, 0, p.tp.duduk.z); w.g.rotation.y = p.tp.yaw; w.kerja(p.tp.meja); w.aksi("duduk_kerusi", 0); w.g.visible = false; dunia.adegan.add(w.g); bertugas.push(n);
+    const w = orang({ ...p.watak, npc: 1 }, {}), n = { w, j, tp: p.tp, kerusi: p.kerusi, undur: 0, geser: 0, tunda: 0 }; w.tunjukLabel(false); w.g.position.set(p.tp.duduk.x, 0, p.tp.duduk.z); w.g.rotation.y = p.tp.yaw; w.kerja(p.tp.meja); w.aksi("duduk_kerusi", 0); w.g.visible = false; dunia.adegan.add(w.g); bertugas.push(n);
     w.sedia.then(() => { w.g.traverse((o) => { o.castShadow = false; }); return sediaBahan(w.g, true); }).then(() => { n.bolehHangat = 1; }).catch(() => {});
   });
 }
 /** Perbualan pengawas tentang tugas harian. Setiap baris diucapkan oleh pengawas yang berlainan. */
 const BUAL_PENGAWAS = [
-  ["Siapa bertugas di pintu pagar esok pagi?", "Saya dan Aina. Kami tiba pada pukul 6.45 pagi.", "Baik. Saya jaga kawasan kantin semasa rehat.", "Jangan lupa bawa buku catatan, ya.", "Terima kasih. Saya sudah kemas kini jadual."],
+  ["Siapa bertugas di pintu pagar esok pagi?", "Saya dan Aina. Kami tiba pada pukul 6.10 pagi.", "Baik. Saya jaga kawasan kantin semasa rehat.", "Jangan lupa bawa buku catatan, ya.", "Terima kasih. Saya sudah kemas kini jadual."],
   ["Berapa orang murid lewat hari ini?", "Empat orang. Semuanya sudah direkodkan.", "Kita tegur dengan sopan supaya mereka tidak rasa malu.", "Setuju. Laporan akan saya hantar kepada guru disiplin.", "Bagus. Mari kita siapkan sebelum waktu rehat."],
   ["Kawasan tangga blok B agak sesak waktu rehat.", "Mungkin kita boleh asingkan laluan naik dan turun.", "Cadangan yang baik. Saya lukiskan pelannya.", "Kita bentangkan kepada cikgu petang ini.", "Boleh. Saya bantu sediakan nota."],
   ["Sudah semak laporan mingguan?", "Sudah. Kehadiran semakin baik minggu ini.", "Syukurlah. Usaha semua membuahkan hasil.", "Kita teruskan sapaan pagi di pintu pagar.", "Ya, murid pun lebih ceria."]];
@@ -263,18 +263,22 @@ const kepalaPengawas = (s, berdiri) => new Vector3(s.tp.duduk.x, berdiri ? 1.62 
 /** Pengawas bergilir antara menulis, berbincang sesama mereka dan membentang sambil berdiri; urutan dan penutur rawak. */
 function aktivitiPengawas(dt, t, tampak) {
   const L = bertugas.filter((s) => s.bolehHangat); if (L.length < 3) return; const lain = (s) => { const q = L.filter((v) => v !== s); return q[Math.floor(Math.random() * q.length)]; };
+  const hadapan = (s) => L.find((v) => v.kerusi.e !== s.kerusi.e) || L.find((v) => v !== s);
   const mulakan = (m) => { AK.mod = m; AK.baris = 0; AK.penutur = null; AK.tukar = t + (m === "bentang" ? 1.9 : 0.8); if (m === "tulis") { AK.habis = t + rawakDari(9, 17); return; } const S = m === "bincang" ? BUAL_PENGAWAS : BENTANG_PENGAWAS; let i = Math.floor(Math.random() * S.length); if (S[i] === AK.skrip) i = (i + 1) % S.length; AK.skrip = S[i]; AK.pembentang = m === "bentang" ? L[Math.floor(Math.random() * L.length)] : null; for (const s of L) s.tekun = m === "bincang" && Math.random() < 0.25; };
   if (!AK.habis) mulakan("tulis");
   if (AK.mod === "tulis") { if (t > AK.habis) mulakan(Math.random() < 0.6 ? "bincang" : "bentang"); }
   else if (t > AK.tukar) {
     if (AK.baris >= AK.skrip.length) { AK.penutur = null; AK.pembentang = null; mulakan(AK.mod === "bincang" && Math.random() < 0.3 ? "bentang" : "tulis"); }
-    else { const s = AK.skrip[AK.baris++], n = 2.2 + s.length * 0.052; AK.penutur = AK.pembentang || lain(AK.penutur); AK.penutur.tekun = false; AK.pandang = lain(AK.penutur); if (tampak && kawasan.id === "pengawas") AK.penutur.w.cakap(s, n); AK.senyap = t + n - 0.35; AK.tukar = t + n + (AK.pembentang ? 0.5 : 0.25); }
+    else { const s = AK.skrip[AK.baris++], n = 2.2 + s.length * 0.052; AK.penutur = AK.pembentang || lain(AK.penutur); AK.penutur.tekun = false; const H = AK.pembentang ? L.filter((q) => q !== AK.pembentang && q.kerusi.e !== AK.pembentang.kerusi.e) : []; AK.pandang = H.length ? H[Math.floor(Math.random() * H.length)] : lain(AK.penutur); if (tampak && kawasan.id === "pengawas") AK.penutur.w.cakap(s, n); AK.senyap = t + n - 0.35; AK.tukar = t + n + (AK.pembentang ? 0.5 : 0.25); }
   }
   for (const s of L) {
-    const berdiri = AK.pembentang === s, cakap = AK.penutur === s && t < AK.senyap, duduk = s.w.aksiKini() === "duduk_kerusi"; s.undur += ((berdiri || (!duduk && s.undur > 0.02) ? 1 : 0) - s.undur) * Math.min(1, dt * 3.4); if (s.kerusi) s.kerusi.g.position.z = s.kerusi.z + s.kerusi.e * 0.46 * s.undur;
+    const berdiri = AK.pembentang === s, cakap = AK.penutur === s && t < AK.senyap, duduk = s.w.aksiKini() === "duduk_kerusi"; s.undur += ((berdiri || (!duduk && s.undur > 0.02) ? 1 : 0) - s.undur) * Math.min(1, dt * 3.4); 
     if (berdiri && duduk && s.undur > 0.5) s.w.aksi(null, t); if (!berdiri && !duduk) { s.lepas ??= t + 0.7; if (t > s.lepas) { s.w.aksi("duduk_kerusi", t); s.lepas = null; } }
-    s.w.bentang(berdiri ? { cakap, tumpu: kepalaPengawas(AK.pandang && AK.pandang !== s ? AK.pandang : lain(s), false) } : null);
-    const sasar = AK.pembentang || AK.penutur, ikut = !berdiri && AK.mod !== "tulis" && !s.tekun && sasar; s.w.bual(ikut ? { cakap, tumpu: sasar === s ? kepalaPengawas(AK.pandang || lain(s), false) : kepalaPengawas(sasar, sasar === AK.pembentang) } : null);
+    s.w.bentang(berdiri ? { cakap, tumpu: kepalaPengawas(AK.pandang && AK.pandang !== s ? AK.pandang : hadapan(s), false) } : null);
+    const sasar = AK.pembentang || AK.penutur, ikut = !berdiri && AK.mod !== "tulis" && !s.tekun && sasar; s.ikut = ikut; s.w.bual(ikut ? { cakap, tumpu: sasar === s ? kepalaPengawas(AK.pandang && AK.pandang !== s ? AK.pandang : hadapan(s), false) : kepalaPengawas(sasar, sasar === AK.pembentang) } : null);
+    // Memberi perhatian: kerusi ditolak sedikit ke belakang dan berpusing bersama badan ke arah penutur
+    s.geser += ((s.ikut && AK.pembentang ? 0.15 : s.ikut ? 0.07 : 0) - s.geser) * (1 - Math.exp(-dt * 1.9)); const y = s.tp.yaw, k = s.kerusi, belok = duduk ? s.w.pusingan() : 0; s.w.g.position.set(s.tp.duduk.x - Math.sin(y) * s.geser, 0, s.tp.duduk.z - Math.cos(y) * s.geser);
+    k.pusing = (k.pusing || 0) + (belok - (k.pusing || 0)) * (1 - Math.exp(-dt * 12)); k.g.position.z = k.z + k.e * (0.46 * s.undur + s.geser); k.g.rotation.y = k.ry + k.pusing;
   }
 }
 function muatOrang() { muatPengawas(); muatGuru(); }
