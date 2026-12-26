@@ -1,7 +1,8 @@
 // Bilik Disiplin (grafik baharu): pergerakan, hologram unit, guru unit sebagai hologram, pengawas bertugas, Aksi, rakan guru dan sesi.
 // Logik asal dikekalkan; dunia (dunia.js), avatar (orang.js) dan pelukis ialah versi realistik Virtual School.
 import { LAJU_JALAN, LAJU_LARI } from '/virtual-school/baharu/src/avatar.js';
-import { Quaternion, Scene, Group, Mesh, Color, Vector2, Vector3, Raycaster, MathUtils, PerspectiveCamera, WebGLRenderer, WebGLRenderTarget, HalfFloatType, PCFSoftShadowMap, ACESFilmicToneMapping, AdditiveBlending, DoubleSide, SpotLight, MeshBasicMaterial, BoxGeometry, PlaneGeometry, RingGeometry, ConeGeometry, CylinderGeometry } from 'three';
+import { Quaternion, Scene, Group, Mesh, Color, Vector2, Vector3, Raycaster, MathUtils, PerspectiveCamera, WebGLRenderer, WebGLRenderTarget, HalfFloatType, PCFSoftShadowMap, ACESFilmicToneMapping, AdditiveBlending, DoubleSide, SpotLight, MeshBasicMaterial, MeshStandardMaterial, BoxGeometry, PlaneGeometry, RingGeometry, ConeGeometry, CylinderGeometry } from 'three';
+import { tampalOrang, pancaran, debu, projektor } from './holo.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -224,18 +225,18 @@ async function sedia3D() {
     saya: () => { const a = pemain.aksiKini(), duduk = a === "duduk_sofa"; return { x: pemain.g.position.x, z: pemain.g.position.z, ry: pemain.g.rotation.y, duduk, tari: sentuhan ? "tekan" : !duduk && sahTari(a) ? a : null, lompatN: pemain.lompatN(), nama: watak.nama || namaPanggilan(namaAkaun), watak, mata: false }; } });
 }
 // ---------- Guru unit sebagai hologram: badan sebenar dengan cahaya biru, cincin lantai dan tiang cahaya ----------
-const petaSapuan = () => { const p = kanvas(4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(255,255,255,.05)"); g.addColorStop(0.75, "rgba(255,255,255,.3)"); g.addColorStop(1, "rgba(255,255,255,1)"); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 6) { x.fillStyle = "rgba(255,255,255,.12)"; x.fillRect(0, y, w, 2); } }); return p; };
-let sapuanHolo = null, unitAktif = null;
+let unitAktif = null;
 function siapHolo(n) {
-  const M = new Map(); n.w.avatar().objek.traverse((o) => { if (!o.isMesh) return; o.castShadow = false; for (const m of [].concat(o.material)) if (!M.has(m)) M.set(m, { m, o: m.opacity, sinar: !/eye|teeth|tongue/.test(o.name) }); });
-  for (const { m, sinar } of M.values()) { m.transparent = true; if (m.emissive && sinar) m.emissive.set("#1c9fe0"); m.needsUpdate = true; }
-  sapuanHolo ??= petaSapuan(); const c = (p) => new MeshBasicMaterial({ color: "#4cc3ff", transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, blending: AdditiveBlending, ...p });
-  const cincin = new Mesh(new RingGeometry(0.33, 0.42, 56), c()), dalam = new Mesh(new RingGeometry(0.47, 0.48, 56), c()), alur = new Mesh(new CylinderGeometry(0.5, 0.34, 2, 40, 1, true), c({ map: sapuanHolo })); for (const r of [cincin, dalam]) { r.rotation.x = -Math.PI / 2; r.position.y = 0.022; } alur.position.y = 1.02; n.w.g.add(cincin, dalam, alur); n.holo = { M: [...M.values()], cincin, dalam, alur };
+  const M = new Map(), U = { k: { value: 1 }, w: { value: new Color("#59c4ff") }, b: { value: n.fasa % 9 } }; n.w.avatar().objek.traverse((o) => { if (!o.isMesh) return; o.castShadow = false; for (const m of [].concat(o.material)) if (!M.has(m)) M.set(m, { m, o: m.opacity }); });
+  for (const { m } of M.values()) { m.transparent = true; tampalOrang(m, U); }
+  const w = "#59c4ff", c = (p) => new MeshBasicMaterial({ color: w, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, blending: AdditiveBlending, ...p });
+  const cincin = new Mesh(new RingGeometry(0.33, 0.345, 72), c()), dalam = new Mesh(new RingGeometry(0.42, 0.44, 72, 1, 0, Math.PI * 1.6), c()), alur = pancaran(w, 1.05, 0.05, 2.05, { d: 1.05, mula: 0.2, benih: n.fasa, kuat: 1.5 }), db = debu(w, 1, 2, 1, 50, 3 + (n.fasa | 0)), pj = projektor(w, new MeshStandardMaterial({ color: "#23272c", roughness: 0.42, metalness: 0.65 }), 0.21); for (const r of [cincin, dalam]) { r.rotation.x = -Math.PI / 2; r.position.y = 0.022; } db.position.y = 1; pj.scale.y = 0.35; pj.position.y = 0.002;
+  n.w.g.add(cincin, dalam, alur, db, pj); n.holo = { M: [...M.values()], U, cincin, dalam, alur, db, pj };
 }
 function rupaHolo(n, t) {
-  const H = n.holo, k = n.hk, kelip = k < 0.93 ? 0.75 + 0.25 * Math.sin(t * 47 + n.fasa)  : 1, u = Math.min(1, k * 1.15);
-  for (const { m, o, sinar } of H.M) { m.opacity = o * Math.min(1, k * 1.05) * kelip; m.depthWrite = k > 0.5; if (m.emissive && sinar) m.emissiveIntensity = 0.09 + (1 - u) * 1.5; }
-  H.cincin.material.opacity = k * (0.5 + 0.14 * Math.sin(t * 3 + n.fasa)); H.dalam.material.opacity = k * 0.4; H.alur.material.opacity = 0.09 * k + 0.5 * k * (1 - u); n.w.avatar().objek.scale.set(1, 0.3 + 0.7 * u, 1);
+  const H = n.holo, k = n.hk, kelip = k < 0.93 ? 0.75 + 0.25 * Math.sin(t * 47 + n.fasa) : 1, u = Math.min(1, k * 1.15);
+  for (const { m, o } of H.M) { m.opacity = o * Math.min(1, k * 1.05) * kelip; m.depthWrite = k > 0.5; }
+  H.cincin.material.opacity = k * (0.6 + 0.14 * Math.sin(t * 3 + n.fasa)); H.dalam.material.opacity = k * 0.5; H.dalam.rotation.z = t * 0.7; H.alur.material.opacity = 0.75 * k + 1.6 * k * (1 - u); H.db.material.opacity = k; H.pj.visible = k > 0.02; n.w.avatar().objek.scale.set(1, 0.3 + 0.7 * u, 1);
 }
 /** Dua guru unit muncul di sisi skrin mereka; hilang apabila pemain menjauh atau keluar dari bilik. */
 function munculkan(unit, di, tahan = false) {
@@ -383,7 +384,7 @@ function kemasAksi() {
     e === "lari" ? (t.textContent = "Lari: " + (lari ? "On" : "Off"), t.setAttribute("aria-pressed", lari ? "true" : "false")) : t.hasAttribute("aria-pressed") && t.setAttribute("aria-pressed", i === e ? "true" : "false");
   }
 }
-// Menekan skrin: telunjuk lurus, jari lain dilipat, siku bengkok; hujung telunjuk menuju ke titik sebenar pada panel, badan condong sedikit, kamera beralih ke sisi.
+// Menekan skrin: telunjuk lurus, jari lain dilipat, siku bengkok; hujung telunjuk menuju ke titik sebenar pada panel, badan dan kepala kekal tegak, kamera beralih ke sisi.
 let sentuhan = null; const mudahT = (k) => k * k * (3 - 2 * k);
 function tekanHologram(i) {
   if (sentuhan) return; henti(false); munculkan(i.subjek, i.di); const h = BILIK[i.di].ry + Math.PI; arah.yaw = h; arah.hadap = null; kekunci.clear();
@@ -395,9 +396,9 @@ function kemasSentuhan(dt) {
   const S = sentuhan; if (!S) return; S.t += dt; const t = S.t, i = S.i, k = i.kump, q = k.getWorldQuaternion(new Quaternion()), v = (x, y, z) => new Vector3(x, y, z).applyQuaternion(q), had1 = (u) => Math.min(1, Math.max(0, u)), w = t < 1.2 ? mudahT(had1(t / 0.38)) : 1 - mudahT(had1((t - 1.45) / 0.35)), lurus = t < 1.2 ? mudahT(had1((t - 0.27) / 0.58)) : 1 - mudahT(had1((t - 1.2) / 0.4)), dalam = had1((t - 0.85) / 0.14) * 0.065;
   const p = k.getWorldPosition(new Vector3()); p.y = Math.min(i.asasY + 0.3, Math.max(i.asasY - 0.36, 1.42)); p.add(v(0.13, 0, 0)); S.p ??= p.clone();      // paras bahu, dalam had panel
   // Melangkah sedikit ke depan supaya siku kekal bengkok semasa menyentuh, kemudian undur semula (kekal di luar halangan selepas selesai).
-  S.asal ??= pemain.g.position.clone(); S.langkah ??= Math.max(0, Math.min(0.16, v(0, 0, 1).dot(S.asal.clone().sub(S.p)) - 0.5));
+  S.asal ??= pemain.g.position.clone(); S.langkah ??= Math.max(0, Math.min(0.26, v(0, 0, 1).dot(S.asal.clone().sub(S.p)) - 0.42));
   pemain.g.position.copy(S.asal).add(v(0, 0, -S.langkah * w));
-  pemain.capai({ w, condong: 0.18 * lurus, pandang: S.p, Right: { w: 1, lurus, ikut: 0.3, p: S.p.clone().add(v(0.015, 0.03, 0.08 - dalam)), f: v(-0.08, 0.72, -0.69), t: v(-0.25, -0.66, -0.71), j: 0.15, tunjuk: 1 } });
+  pemain.capai({ w, condong: 0, Right: { w: 1, lurus, ikut: 0.3, p: S.p.clone().add(v(0.015, 0.03, 0.08 - dalam)), f: v(-0.08, 0.72, -0.69), t: v(-0.25, -0.66, -0.71), j: 0.15, tunjuk: 1 } });
   if (t > 0.99 && !S.siap) { S.siap = 1; i.tekan = 1; window.Bunyi && Bunyi.tekan(); }
   if (t > 1.3 && S.siap === 1) { S.siap = 2; window.__hz = i; window.__hzT = performance.now(); window.Bunyi && Bunyi.zum(); }
   if (t >= 1.8) { sentuhan = null; pemain.g.position.copy(S.asal); pemain.capai(null); arah.hadap = arah.yaw; if (mod === "main" && sudahMasuk) bilaSubjek(i.subjek, maklumatBilik(i.di)); }
@@ -672,7 +673,7 @@ let hangatAkhir = 0;
 /** Setiap guru dan pengawas dilukis sekali lebih awal supaya tidak tersangkut semasa pintu dibuka. */
 function hangatkan(s, t) { if (!s.bolehHangat || s.hangat || t - hangatAkhir < 0.3) return false; s.hangat = 1; hangatAkhir = t; return true; }
 function kemasKetua(i, t) {
-  const e = pemain.g.position, n = bergerak() && TARIAN.has(pemain.aksiKini()); semakUnit(); if (sapuanHolo) sapuanHolo.offset.y = 0;
+  const e = pemain.g.position, n = bergerak() && TARIAN.has(pemain.aksiKini()); semakUnit();
   for (const s of ketua) {
     if (!s.w) continue; const mahu = s.siap && unitAktif && unitAktif.unit === s.d.unit && kawasan.id === s.d.bilik ? 1 : 0; s.hk += (mahu - s.hk) * Math.min(1, i * (mahu ? 3 : 2.4)); if (!mahu && s.hk < 0.02) s.hk = 0;
     if (!(s.w.g.visible = s.siap && (s.hk > 0.02 || hangatkan(s, t)))) { s.w.tunjukLabel(false); s.reaksi = null; continue; }
@@ -716,8 +717,8 @@ let TENGAH, dunia, pemain, pelukis, kamera, penanda, sinar, sinarKam, sudahMasuk
   jamPetunjuk = 0;
   jamMaklum = 0;
   sediaButang();
-  window.__bilik = { pembantu: () => ketua, bertugas: () => bertugas, munculkan, unit: () => unitAktif?.unit ?? null, dunia: () => dunia, kamera: () => kamera, pemain: () => pemain, pelukis: () => pelukis, rakan: () => rakan, tahap: (t) => { if (t != null) { tahap = t; gunaTahap(); } return tahap; } };
-  window.__bd = window.__erph = { letak: (x, z) => { henti(false); pemain.g.position.set(x, 0, z); }, boleh, keluarJalan: () => keluarBilik(), kawasan: () => kawasan.id, mod: () => mod, pos: () => pemain ? { x: pemain.g.position.x, z: pemain.g.position.z } : null, berjalan: () => laluan.titik.length > 0, aksi: () => pemain?.aksiKini() ?? null, lari: () => lari, diSofa: () => !!tempatDuduk, mulaAksi: (i) => aksi(i), bual: () => bual ? bual.d.id : null, bualDengan: (i) => dekatiKetua(ketua.find((t) => t.d.id === i)), guru: () => ketua.map((i) => {
+  window.__bilik = { lukis: () => { if (tahap > 1) komposer.render(0); else pelukis.render(dunia.adegan, kamera); }, pembantu: () => ketua, bertugas: () => bertugas, munculkan, unit: () => unitAktif?.unit ?? null, dunia: () => dunia, kamera: () => kamera, pemain: () => pemain, pelukis: () => pelukis, rakan: () => rakan, tahap: (t) => { if (t != null) { tahap = t; gunaTahap(); } return tahap; } };
+  window.__bd = window.__erph = { tekan: (di, l) => keHologram(di, l), sentuh: () => sentuhan?.t ?? null, letak: (x, z) => { henti(false); pemain.g.position.set(x, 0, z); }, boleh, keluarJalan: () => keluarBilik(), kawasan: () => kawasan.id, mod: () => mod, pos: () => pemain ? { x: pemain.g.position.x, z: pemain.g.position.z } : null, berjalan: () => laluan.titik.length > 0, aksi: () => pemain?.aksiKini() ?? null, lari: () => lari, diSofa: () => !!tempatDuduk, mulaAksi: (i) => aksi(i), bual: () => bual ? bual.d.id : null, bualDengan: (i) => dekatiKetua(ketua.find((t) => t.d.id === i)), guru: () => ketua.map((i) => {
     if (!i.w) return { id: i.d.id };
     let t = i.w.g.position.clone().setY(1.1).project(kamera);
     return { id: i.d.id, bilik: i.d.bilik, keadaan: i.keadaan, aksi: i.w.aksiKini(), x: i.w.g.position.x, z: i.w.g.position.z, yaw: i.yaw, sx: (t.x + 1) / 2 * window.innerWidth, sy: (1 - t.y) / 2 * window.innerHeight };
