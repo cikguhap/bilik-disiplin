@@ -10,6 +10,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { TARI, LUCU, sahTari } from '/virtual-school/baharu/src/tari.js';
 import { wataktersimpan, kongsiWatak, pemilihWatak } from '/virtual-school/baharu/src/watak.js';
+import { sapa, ialahMurid } from '/virtual-school/baharu/src/sapaan.js';
 import { buatRakan } from '/virtual-school/baharu/src/rakan.js';
 import { BIDANG, BILIK, SUBJEK, KETUA, WARNA_UNIT, keDunia, bilikDi, boleh, laluanKe } from './susun.js';
 import { kanvas, cahayaBulat } from './alat3d.js';
@@ -63,6 +64,7 @@ let el, pemasa, KAD, panelBuka, adaPanel, panelDibuka, panelAtas;
   });
 
 function taip(i) {
+  i = sapa(i, profil.peranan);
   clearInterval(jamTaip), teksPenuh = i;
   let t = el("dlgTeks"), e = i.replace(/\*\*/g, ""), n = 0;
   t.textContent = "", jamTaip = setInterval(() => {
@@ -143,7 +145,7 @@ function tukarKawasan(i) {
   if (i === kawasan.id) return;
   kawasan = BILIK[i], dunia.tunjuk(i), el("lokasi").textContent = kawasan.nama, mod === "main" && tunjukPetunjuk();
   let t = ketuaBilik(i);
-  t && t.w && t.hk > 0.5 && mod === "main" && bual !== t && jam() - t.sapa > 25 && (t.sapa = jam(), t.w.cakap(DIALOG[t.d.id].gelembung(), 4), t.w.lambai(1.8));
+  t && t.w && t.hk > 0.5 && mod === "main" && bual !== t && jam() - t.sapa > 25 && (t.sapa = jam(), t.w.cakap(sapa(DIALOG[t.d.id].gelembung(), profil.peranan), 4), t.w.lambai(1.8));
 }
 function henti(i = false) {
   let t = laluan.selesai;
@@ -707,9 +709,9 @@ function kemasKetua(i, t) {
   if (cahayaTari) { const s = cahayaTari.userData; s.k += ((n ? 1 : 0) - s.k) * Math.min(1, i * 4); cahayaTari.visible = s.k > 0.01; cahayaTari.position.set(e.x, 0, e.z); s.kon.material.opacity = 0.12 * s.k; s.bulatan.material.opacity = 0.55 * s.k; }
 }
 function namaPanggilan(i) {
-  if (window.__peranan === "pengawas") return String(i || "Pengawas").trim().slice(0, 20) || "Pengawas";
-  let t = String(i || "").replace(/^(cikgu|cg\.?|encik|en\.?|puan|pn\.?|tuan|dr\.?|ustaz|ustazah)\s+/i, "").trim().split(/\s+/)[0] || "";
-  return t ? ("Cikgu " + t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()).slice(0, 20) : "Cikgu";
+  const gelar = ialahMurid(profil.peranan) ? "Adik" : "Cikgu";
+  let t = String(i || "").replace(/^(cikgu|adik|cg\.?|encik|en\.?|puan|pn\.?|tuan|dr\.?|ustaz|ustazah)\s+/i, "").trim().split(/\s+/)[0] || "";
+  return t ? (gelar + " " + t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()).slice(0, 20) : gelar;
 }
 async function mula3D() {
   await sedia3D(); mod = "latar"; dunia.tunjuk("tamu"); await panaskan().catch((r) => console.warn("Pemanasan", r)); masaLalu = performance.now(); if (!window.__UJI) pelukis.setAnimationLoop(bingkai); else window.__bingkai = bingkai;
