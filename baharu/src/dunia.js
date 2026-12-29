@@ -3,7 +3,7 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tekstur, hdri, bahan, cahaya, kayu, jejaring, kotak, banyak, papan, pantulan, rawak, rata, matahari } from '/virtual-school/baharu/src/alat.js';
-import { pokokPasu } from '/virtual-school/baharu/src/pasu.js';
+import { pokokPasu, kurungDaun } from '/virtual-school/baharu/src/pasu.js';
 import { unitHolo, skrinHolo, apungHolo, dindingKaca, jam } from './holo.js';
 import { tepiDinding, silingHalus, kain as kainTenun, taman, masaTaman, cerahDaun, jejaringBuku, timbunBuku, isiPara } from './rupa.js';
 import { TINGGI as H, LEBAR_PINTU as LP, TINGGI_PINTU as TP, LORONG, SOFA, BIDANG, BILIK, SUBJEK, KETUA, JARAK, MEJA_PENGAWAS, PENGAWAS, keDunia, kotakDunia } from './susun.js';
@@ -162,7 +162,7 @@ export async function bina(s) {
     q.add(silinder(0.04, 0.036, 0.1, M.arang, 0, 0.813, 0)); for (let i = 0; i < 5; i++) { const p = silinder(0.0042, 0.0042, 0.15, bahan({ color: ['#1d3f8a', '#a8322a', '#22262b', '#c99a35', '#2f7a4c'][i], roughness: 0.4 }), Math.cos(i * 1.3) * 0.017, 0.875, Math.sin(i * 1.3) * 0.017, 8); p.rotation.set(Math.sin(i * 1.3) * 0.17, 0, -Math.cos(i * 1.3) * 0.17); q.add(p); }
     halang.pengawas.push({ x1: P.x - P.l / 2 - 0.1, x2: P.x + P.l / 2 + 0.1, z1: P.z - P.d / 2 - 0.85, z2: P.z + P.d / 2 + 0.85 });
   }
-  function pasu(g, x, z, k = 1, b = 7, w = '#d8d2c6') { const p = cerahDaun(pokokPasu(b, k, w)); p.position.set(x, 0, z); g.add(p); bayang(g, x, z, 1.1 * k, 1.1 * k); }
+  function pasu(g, x, z, k = 1, b = 7, w = '#d8d2c6') { const p = cerahDaun(pokokPasu(b, k, w)); p.position.set(x, 0, z); g.add(p); const b_ = BILIK[Object.keys(G).find((i) => G[i] === g)]; if (b_) kurungDaun(p, { x1: 0.18 - b_.w / 2, x2: b_.w / 2 - 0.18, z1: 0.18 - b_.d / 2, z2: b_.d / 2 - 0.18 }); bayang(g, x, z, 1.1 * k, 1.1 * k); }
   function bingkaiGambar(g, x, y, z, ry, l, t, peta) { const q = kump(g, x, z, ry, y); q.add(bulat(l + 0.08, t + 0.08, 0.035, M.gelap, 0, 0, 0.018, 0.008), jejaring(new T.PlaneGeometry(l, t), bahan({ map: peta, roughness: 0.75 }), 0, 0, 0.037, false)); return q; }
   /** Hologram besar terapung bebas di atas kepala; tiada projektor supaya siling kekal kemas. */
   function hologramSiling(g, x, z, objek, neon) { const q = apungHolo(objek, neon, 0.56, { zarah: 40 }); q.position.set(x, 2.84, z); g.add(q); hologramLain.push(q); gerak.push((e) => { if (g.visible) q.userData.kemas(e); });

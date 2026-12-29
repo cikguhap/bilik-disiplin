@@ -10,6 +10,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { TARI, LUCU, sahTari } from '/virtual-school/baharu/src/tari.js';
 import { wataktersimpan, kongsiWatak, pemilihWatak } from '/virtual-school/baharu/src/watak.js';
+import { ucap, henti as hentiSuara, gelembungBersuara } from '/virtual-school/baharu/src/suara.js';
 import { sapa, ialahMurid } from '/virtual-school/baharu/src/sapaan.js';
 import { buatRakan } from '/virtual-school/baharu/src/rakan.js';
 import { BIDANG, BILIK, SUBJEK, KETUA, WARNA_UNIT, keDunia, bilikDi, boleh, laluanKe } from './susun.js';
@@ -65,6 +66,7 @@ let el, pemasa, KAD, panelBuka, adaPanel, panelDibuka, panelAtas;
 
 function taip(i) {
   i = sapa(i, profil.peranan);
+  dialog && ucap('disiplin/' + dialog.guru.id, i, dialog.namaPemain, { utama: true });
   clearInterval(jamTaip), teksPenuh = i;
   let t = el("dlgTeks"), e = i.replace(/\*\*/g, ""), n = 0;
   t.textContent = "", jamTaip = setInterval(() => {
@@ -100,7 +102,7 @@ function mulaDialog(i) {
   t.style.setProperty("--warna", i.warna), el("dlgNama").textContent = i.guru.nama, el("dlgPeranan").textContent = i.guru.peranan, el("dlgAv").textContent = i.guru.nama.replace(/^(sir|cikgu|tc|teacher|miss|ustazah|ustaz)\s+/i, "").charAt(0), el("dlgInput").value = "", el("dlgInput").placeholder = "Tanya guna kata kunci, cth: tugas, statistik, ponteng", jawabDialog(DIALOG[i.guru.id].sapaan(i.namaPemain)), pilihanDialog(), t._onTutup = () => {
     clearInterval(jamTaip);
     let e = dialog;
-    dialog = null, e && e.tutup();
+    dialog = null, hentiSuara(), e && e.tutup();
   }, bukaPanel("dialog", el("dlgTeks"));
 }
 function tutupBual() {
@@ -145,7 +147,7 @@ function tukarKawasan(i) {
   if (i === kawasan.id) return;
   kawasan = BILIK[i], dunia.tunjuk(i), el("lokasi").textContent = kawasan.nama, mod === "main" && tunjukPetunjuk();
   let t = ketuaBilik(i);
-  t && t.w && t.hk > 0.5 && mod === "main" && bual !== t && jam() - t.sapa > 25 && (t.sapa = jam(), t.w.cakap(sapa(DIALOG[t.d.id].gelembung(), profil.peranan), 4), t.w.lambai(1.8));
+  t && t.w && t.hk > 0.5 && mod === "main" && bual !== t && jam() - t.sapa > 25 && (t.sapa = jam(), t.w.cakap(gelembungBersuara('disiplin/' + t.d.id, sapa(DIALOG[t.d.id].gelembung(), profil.peranan)), 4), t.w.lambai(1.8));
 }
 function henti(i = false) {
   let t = laluan.selesai;
@@ -172,7 +174,7 @@ function keHologram(i, t) {
   }
   let e = dunia.hologram.find((a) => a.di === i && a.subjek === t);
   if (!e) return;
-  let n = BILIK[i], s = -n.d / 2 + 1.0, r = keDunia(n, e.lx, s);
+  let n = BILIK[i], s = -n.d / 2 + 0.35 + JARAK_SENTUH, r = keDunia(n, e.lx, s);
   boleh(r.x, r.z) || (r = keDunia(n, 0, s)), jalanKe(cariLaluan(r.x, r.z), { hadap: Math.PI + n.ry }).then((a) => {
     a && mod === "main" && tekanHologram(e);
   });
@@ -247,7 +249,7 @@ function muatGuru(unit) {
 const bertugas = [];
 function muatPengawas() {
   if (bertugas.length) return; dunia.pengawas.slice(0, tahap > 1 ? 6 : 4).forEach((p, j) => {
-    const w = orang({ ...p.watak, npc: 1 }, {}), n = { w, j, tp: p.tp, kerusi: p.kerusi, undur: 0, geser: 0, tunda: 0 }; w.tunjukLabel(false); w.g.position.set(p.tp.duduk.x, 0, p.tp.duduk.z); w.g.rotation.y = p.tp.yaw; w.kerja(p.tp.meja); w.aksi("duduk_kerusi", 0); w.g.visible = false; dunia.adegan.add(w.g); bertugas.push(n);
+    const w = orang({ ...p.watak, npc: 1 }, {}), n = { w, j, k: p.watak.k, tp: p.tp, kerusi: p.kerusi, undur: 0, geser: 0, tunda: 0 }; w.tunjukLabel(false); w.g.position.set(p.tp.duduk.x, 0, p.tp.duduk.z); w.g.rotation.y = p.tp.yaw; w.kerja(p.tp.meja); w.aksi("duduk_kerusi", 0); w.g.visible = false; dunia.adegan.add(w.g); bertugas.push(n);
     w.sedia.then(() => { w.g.traverse((o) => { o.castShadow = false; }); return sediaBahan(w.g, true); }).then(() => { n.bolehHangat = 1; }).catch(() => {});
   });
 }
@@ -271,7 +273,7 @@ function aktivitiPengawas(dt, t, tampak) {
   if (AK.mod === "tulis") { if (t > AK.habis) mulakan(Math.random() < 0.6 ? "bincang" : "bentang"); }
   else if (t > AK.tukar) {
     if (AK.baris >= AK.skrip.length) { AK.penutur = null; AK.pembentang = null; mulakan(AK.mod === "bincang" && Math.random() < 0.3 ? "bentang" : "tulis"); }
-    else { const s = AK.skrip[AK.baris++], n = 2.2 + s.length * 0.052; AK.penutur = AK.pembentang || lain(AK.penutur); AK.penutur.tekun = false; const H = AK.pembentang ? L.filter((q) => q !== AK.pembentang && q.kerusi.e !== AK.pembentang.kerusi.e) : []; AK.pandang = H.length ? H[Math.floor(Math.random() * H.length)] : lain(AK.penutur); if (tampak && kawasan.id === "pengawas") AK.penutur.w.cakap(s, n); AK.senyap = t + n - 0.35; AK.tukar = t + n + (AK.pembentang ? 0.5 : 0.25); }
+    else { const s = AK.skrip[AK.baris++], n = 2.2 + s.length * 0.052; AK.penutur = AK.pembentang || lain(AK.penutur); AK.penutur.tekun = false; const H = AK.pembentang ? L.filter((q) => q !== AK.pembentang && q.kerusi.e !== AK.pembentang.kerusi.e) : []; AK.pandang = H.length ? H[Math.floor(Math.random() * H.length)] : lain(AK.penutur); if (tampak && kawasan.id === "pengawas") AK.penutur.w.cakap(gelembungBersuara('disiplin/pengawas-' + (AK.penutur.k === 'P' ? 'p' : 'l'), s), n); AK.senyap = t + n - 0.35; AK.tukar = t + n + (AK.pembentang ? 0.5 : 0.25); }
   }
   for (const s of L) {
     const berdiri = AK.pembentang === s, cakap = AK.penutur === s && t < AK.senyap, duduk = s.w.aksiKini() === "duduk_kerusi"; s.undur += ((berdiri || (!duduk && s.undur > 0.02) ? 1 : 0) - s.undur) * Math.min(1, dt * 3.4); 
@@ -406,6 +408,8 @@ function kemasAksi() {
   }
 }
 // Menekan skrin: telunjuk lurus, jari lain dilipat, siku bengkok; hujung telunjuk menuju ke titik sebenar pada panel, badan dan kepala kekal tegak, kamera beralih ke sisi.
+/** Jarak pusat badan avatar ke skrin semasa menekan (m): lengan hampir lurus, hujung telunjuk tepat di skrin. */
+const JARAK_SENTUH = 0.6;
 let sentuhan = null; const mudahT = (k) => k * k * (3 - 2 * k);
 function tekanHologram(i) {
   if (sentuhan) return; henti(false); munculkan(i.subjek, i.di); const h = BILIK[i.di].ry + Math.PI; arah.yaw = h; arah.hadap = null; kekunci.clear();
@@ -416,8 +420,8 @@ function tekanHologram(i) {
 function kemasSentuhan(dt) {
   const S = sentuhan; if (!S) return; S.t += dt; const t = S.t, i = S.i, k = i.kump, q = k.getWorldQuaternion(new Quaternion()), v = (x, y, z) => new Vector3(x, y, z).applyQuaternion(q), had1 = (u) => Math.min(1, Math.max(0, u)), w = t < 1.2 ? mudahT(had1(t / 0.38)) : 1 - mudahT(had1((t - 1.45) / 0.35)), lurus = t < 1.2 ? mudahT(had1((t - 0.27) / 0.58)) : 1 - mudahT(had1((t - 1.2) / 0.4)), dalam = had1((t - 0.85) / 0.14) * 0.065;
   const p = k.getWorldPosition(new Vector3()); p.y = Math.min(i.asasY + 0.3, Math.max(i.asasY - 0.36, 1.42)); p.add(v(0.13, 0, 0)); S.p ??= p.clone();      // paras bahu, dalam had panel
-  // Melangkah sedikit ke depan supaya siku kekal bengkok semasa menyentuh, kemudian undur semula (kekal di luar halangan selepas selesai).
-  S.asal ??= pemain.g.position.clone(); S.langkah ??= Math.max(0, Math.min(0.26, v(0, 0, 1).dot(S.asal.clone().sub(S.p)) - 0.42));
+  // Badan kekal sejauh JARAK_SENTUH dari skrin; hanya lengan dihulur. Skrin yang timbul tidak sampai ke badan.
+  S.asal ??= pemain.g.position.clone(); S.langkah ??= Math.max(-0.2, Math.min(0.1, v(0, 0, 1).dot(S.asal.clone().sub(S.p)) - JARAK_SENTUH));
   pemain.g.position.copy(S.asal).add(v(0, 0, -S.langkah * w));
   pemain.capai({ w, condong: 0, Right: { w: 1, lurus, neutral: 1, p: S.p, pj: S.p.clone().add(v(0, 0, 0.066 - dalam)), f: v(0, 0.5, -0.86), t: v(-0.15, -0.62, -0.78), j: 0.15, tunjuk: 1 } });
   if (t > 0.99 && !S.siap) { S.siap = 1; i.tekan = 1; window.Bunyi && Bunyi.tekan(); }
@@ -682,7 +686,7 @@ function bingkai(i) {
     l < a && (a = l, r = o);
   }
   window.__hz && el("fail").hidden && performance.now() - window.__hzT > 1500 && (window.__hz = null);
-  for (let o of dunia.hologram) o.terang += ((o === r ? 1 : 0) - o.terang) * Math.min(1, t * 5), o.tekan = Math.max(0, o.tekan - t * 3), o.zk += ((window.__hz === o ? 1 : 0) - o.zk) * Math.min(1, t * 4), o.kump.scale.setScalar(1 + o.zk * 0.3), o.kump.position.z = o.asasZ + o.zk * 0.45, o.kump.position.y = o.asasY + Math.sin(e * 1.6 + o.i) * 0.025 + o.zk * 0.12, o.panel.scale.setScalar(1 + o.terang * 0.06 + Math.sin(o.tekan * Math.PI) * 0.1), o.panel.material.opacity = 0.94 + o.terang * 0.06, o.halo.material.opacity = 0.16 + o.terang * 0.3 + o.tekan * 0.3;
+  for (let o of dunia.hologram) o.terang += ((o === r ? 1 : 0) - o.terang) * Math.min(1, t * 5), o.tekan = Math.max(0, o.tekan - t * 3), o.zk += ((window.__hz === o ? 1 : 0) - o.zk) * Math.min(1, t * 4), o.kump.scale.setScalar(1 + o.zk * 0.2), o.kump.position.z = o.asasZ + o.zk * 0.06, o.kump.position.y = o.asasY + Math.sin(e * 1.6 + o.i) * 0.025 + o.zk * 0.12, o.panel.scale.setScalar(1 + o.terang * 0.06 + Math.sin(o.tekan * Math.PI) * 0.1), o.panel.material.opacity = 0.94 + o.terang * 0.06, o.halo.material.opacity = 0.16 + o.terang * 0.3 + o.tekan * 0.3;
   penanda.visible && penanda.scale.setScalar(1 + Math.sin(e * 6) * 0.08), kemasKetua(t, e), gerakKamera(t, e), KesanBingkai(t, e), bergerak() && rakan.kemas(t, e);
   for (const f of dunia.gerak) f(e);
   dunia.kelihatan();
@@ -700,7 +704,7 @@ function kemasKetua(i, t) {
     if (!(s.w.g.visible = s.siap && (s.hk > 0.02 || hangatkan(s, t)))) { s.w.tunjukLabel(false); s.reaksi = null; continue; }
     const l = s.w.g.position, jarak = Math.hypot(e.x - l.x, e.z - l.z); const ke = bual === s || jarak < 4.2 ? beza(s.tp.yaw, Math.atan2(e.x - l.x, e.z - l.z)) : 0, hala = Math.abs(ke) > 1.9 ? 0 : ke;
     s.yaw += beza(s.yaw, s.tp.yaw + MathUtils.clamp(hala * 0.5, -0.4, 0.4)) * Math.min(1, i * 2.2); s.w.g.rotation.y = s.yaw; s.w.pandang(MathUtils.clamp(beza(s.yaw, s.tp.yaw + hala), -0.85, 0.85));          // badan kekal ke depan; kepala dan mata memandang pengguna
-    if (n && kawasan.id === s.d.bilik && bual !== s) { if (t - s.tepukAkhir > 2.6) { s.tepukAkhir = t; s.w.tepuk(2.2); } if (s.reaksi !== pemain.aksiKini()) { s.reaksi = pemain.aksiKini(); s.w.cakap(DIALOG[s.d.id].tepuk(), 3); } } else if (!n) s.reaksi = null;
+    if (n && kawasan.id === s.d.bilik && bual !== s) { if (t - s.tepukAkhir > 2.6) { s.tepukAkhir = t; s.w.tepuk(2.2); } if (s.reaksi !== pemain.aksiKini()) { s.reaksi = pemain.aksiKini(); s.w.cakap(gelembungBersuara('disiplin/' + s.d.id, DIALOG[s.d.id].tepuk()), 3); } } else if (!n) s.reaksi = null;
     if (mahu && s.hk > 0.6 && !s.nampakDulu && !bual) { s.nampakDulu = true; if (t - s.sapa > 25 && !ketua.some((q) => q !== s && q.d.unit === s.d.unit && q.nampakDulu)) { s.sapa = t; s.w.lambai(1.8); } } if (!mahu) s.nampakDulu = false;
     rupaHolo(s, t); s.w.anim(i, 0, t); s.w.tunjukLabel(bergerak() && s.hk > 0.6 && !sentuhan && (bual === s || (!bual && jarak < 3.4)));
   }
