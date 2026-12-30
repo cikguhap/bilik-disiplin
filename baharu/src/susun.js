@@ -12,6 +12,8 @@ export const SUBJEK = { disiplin: ['Unit Rokok', 'Unit Ponteng', 'Unit Gaduh', '
 export const WARNA_UNIT = { 'Unit Rokok': '#dc2626', 'Unit Ponteng': '#ea580c', 'Unit Gaduh': '#be185d', 'Unit Sahsiah': '#16a34a', 'Unit Pengawas': '#2563eb', 'Notis Salah Laku': '#d97706', 'Laporan Harian': '#0891b2', 'Laporan Mingguan': '#7c3aed' };
 /** Jarak antara pusat skrin hologram di setiap bilik (m). */
 export const JARAK = { disiplin: 2.62, pengawas: 2.05 };
+// Wajah setiap NPC (baharu/src/wajah.js di Virtual School): lelaki 0-7, perempuan 0-7; tiada dua NPC sejantina berkongsi wajah.
+const WAJAH_GURU = [1, 2, 7, 0, 3, 4, 1, 2, 5, 3], WAJAH_PENGAWAS = [0, 4, 6, 5, 7, 6];
 // Dua guru bagi setiap unit, berdiri di kiri dan kanan skrin unit mereka sebagai hologram
 const L = (kepala, baju, kulit, o) => ({ k: 'L', jenis: 'lelaki', kepala, baju, kulit, ...o }), W = (jenis, kepala, baju, kulit, o) => ({ k: 'P', jenis, kepala, baju, kulit, ...o });
 export const KETUA = [
@@ -20,11 +22,11 @@ export const KETUA = [
   ['saniy', 2, 'Sir Saniy', L('rambut-pacak', 'l-separuh', CERAH)], ['rusyaidi', 2, 'Cikgu Rusyaidi', L('rambut-pendek', 'l-moden', CERAH)],
   ['erni', 3, 'Cikgu Erni Sawihi', W('tudung', 'tudung-bawal', 'kurung-sulam', CERAH)], ['amyrah', 3, 'Ustazah Amyrah', W('tudung', 'tudung-labuh', 'kurung-labuh', CERAH, { kasut: 'loaferP#4a3a34' })],
   ['henry', 4, 'Sir Henry', L('rambut-tepi', 'l-sut', CERAH, { kasut: 'monk#33201a' })], ['nurul', 4, 'Cikgu Nurul', W('tudung', 'tudung-shawl', 'kurung-klasik', CERAH)],
-].map(([id, u, nama, watak], i) => ({ id, bilik: 'disiplin', unit: SUBJEK.disiplin[u], nama, peranan: SUBJEK.disiplin[u], watak, pos: { x: (u - 2) * JARAK.disiplin + (i % 2 ? 0.98 : -0.98), z: -3.02 } }));
+].map(([id, u, nama, w], i) => ({ id, nama, watak: { ...w, wajah: WAJAH_GURU[i] }, u })).map(({ id, nama, watak, u }, i) => ({ id, bilik: 'disiplin', unit: SUBJEK.disiplin[u], nama, peranan: SUBJEK.disiplin[u], watak, pos: { x: (u - 2) * JARAK.disiplin + (i % 2 ? 0.98 : -0.98), z: -3.02 } }));
 /** Pengawas bertugas di meja Bilik Pengawas: x, z dan arah setempat bilik. */
 export const MEJA_PENGAWAS = { x: 2.05, z: 1.45, l: 2.5, d: 1.15 };
-export const PENGAWAS = [['L', 'rambut-pendek', CERAH, -0.8, -1], ['P', 'tudung-bawal', CERAH, 0, -1], ['L', 'rambut-tepi', CERAH, 0.8, -1], ['P', 'tudung-sarung', CERAH, -0.8, 1], ['L', 'rambut-pendek', CERAH, 0, 1], ['P', 'tudung-bawal', CERAH, 0.8, 1]]
-  .map(([k, kepala, kulit, x, e]) => ({ watak: { k, jenis: k === 'L' ? 'lelaki' : 'tudung', kepala, baju: k === 'L' ? 'seragam-l-pengawas' : 'seragam-p-pengawas', kulit }, x, e }));
+export const PENGAWAS = [['L', 'rambut-pendek', CERAH, -0.8, -1], ['P', 'tudung-bawal', CERAH, 0, -1], ['L', 'rambut-tepi', CERAH, 0.8, -1], ['P', 'tudung-sarung', CERAH, -0.8, 1], ['L', 'rambut-pacak', CERAH, 0, 1], ['P', 'tudung-bawal', CERAH, 0.8, 1]]
+  .map(([k, kepala, kulit, x, e], i) => ({ watak: { wajah: WAJAH_PENGAWAS[i], k, jenis: k === 'L' ? 'lelaki' : 'tudung', kepala, baju: k === 'L' ? 'seragam-l-pengawas' : 'seragam-p-pengawas', kulit }, x, e }));
 /** Titik setempat bilik -> titik dunia. */
 export function keDunia(b, x, z) { const c = Math.cos(b.ry), s = Math.sin(b.ry); return { x: b.x + x * c + z * s, z: b.z - x * s + z * c }; }
 export function kotakDunia(b, t) { const p = keDunia(b, t.x1, t.z1), q = keDunia(b, t.x2, t.z2); return { x1: Math.min(p.x, q.x), x2: Math.max(p.x, q.x), z1: Math.min(p.z, q.z), z2: Math.max(p.z, q.z) }; }
