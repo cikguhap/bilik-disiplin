@@ -8,8 +8,8 @@ export const BIDANG = [{ id: 'disiplin', nama: 'Guru Disiplin', sub: 'Lima unit 
 export const BILIK = {
   tamu: { id: 'tamu', nama: 'Ruang Tamu', w: 12, d: 10, x: 0, z: 0, ry: 0 }, disiplin: { id: 'disiplin', nama: 'Bilik Guru Disiplin', w: 14, d: 8, x: -13.45, z: 2.2, ry: PI },
   pengawas: { id: 'pengawas', nama: 'Bilik Pengawas', w: 9, d: 6.5, x: 10.95, z: -1.45, ry: 0 } };
-export const SUBJEK = { disiplin: ['Unit Rokok', 'Unit Ponteng', 'Unit Gaduh', 'Unit Sahsiah', 'Unit Pengawas'], pengawas: ['Laporan Harian', 'Laporan Mingguan'] };
-export const WARNA_UNIT = { 'Unit Rokok': '#dc2626', 'Unit Ponteng': '#ea580c', 'Unit Gaduh': '#be185d', 'Unit Sahsiah': '#16a34a', 'Unit Pengawas': '#2563eb', 'Laporan Harian': '#0891b2', 'Laporan Mingguan': '#7c3aed' };
+export const SUBJEK = { disiplin: ['Unit Rokok', 'Unit Ponteng', 'Unit Gaduh', 'Unit Sahsiah', 'Unit Pengawas'], pengawas: ['Notis Salah Laku', 'Laporan Harian', 'Laporan Mingguan'] };
+export const WARNA_UNIT = { 'Unit Rokok': '#dc2626', 'Unit Ponteng': '#ea580c', 'Unit Gaduh': '#be185d', 'Unit Sahsiah': '#16a34a', 'Unit Pengawas': '#2563eb', 'Notis Salah Laku': '#d97706', 'Laporan Harian': '#0891b2', 'Laporan Mingguan': '#7c3aed' };
 /** Jarak antara pusat skrin hologram di setiap bilik (m). */
 export const JARAK = { disiplin: 2.62, pengawas: 2.05 };
 // Dua guru bagi setiap unit, berdiri di kiri dan kanan skrin unit mereka sebagai hologram

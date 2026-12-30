@@ -127,7 +127,7 @@ function paparUI(i) {
   el("kawalan").hidden = !i || !pelukis, el("btnWatak").hidden = el("btnAksi").hidden = !pelukis;
 }
 function tunjukPetunjuk() {
-  let i = el("petunjuk"), t = kawasan.id === "tamu" ? 'Jalan ke pintu untuk masuk ke bilik, atau tekan "Pergi ke\u2026".' : kawasan.id === "pengawas" ? "Tekan skrin hologram untuk mengisi Laporan Harian atau Laporan Mingguan." : "Tekan skrin hologram unit untuk membukanya. Guru unit akan muncul; tekan guru untuk berbual.";
+  let i = el("petunjuk"), t = kawasan.id === "tamu" ? 'Jalan ke pintu untuk masuk ke bilik, atau tekan "Pergi ke\u2026".' : kawasan.id === "pengawas" ? "Tekan skrin hologram untuk mengisi Notis Salah Laku, Laporan Harian atau Laporan Mingguan." : "Tekan skrin hologram unit untuk membukanya. Guru unit akan muncul; tekan guru untuk berbual.";
   i.textContent = t + (sentuh() ? " Kayu bedik untuk berjalan, seret untuk pusing." : " W A S D untuk berjalan, seret untuk pusing, roda tetikus untuk zum."), i.classList.remove("pudar"), clearTimeout(jamPetunjuk), jamPetunjuk = setTimeout(() => i.classList.add("pudar"), 7e3);
 }
 function bukaSambutan() {
@@ -756,10 +756,16 @@ let TENGAH, dunia, pemain, pelukis, kamera, penanda, sinar, sinarKam, sudahMasuk
 // ---------- Log masuk, sesi dan panel hologram ----------
 let token = sessionStorage.getItem("disiplin_token") || "", pautanUnit = {};
 const paparData = sediaData({ el, bukaPanel, tutupPanel, token: () => token, tamat: () => { logKeluar(); el("mesej").textContent = "Sesi tamat. Sila log masuk semula."; } });
-const alamat = (u, kod) => (u && token && /^pengawas-/.test(kod) && /^https:\/\//.test(u) ? u + (u.includes("#") ? "&" : "#") + "t=" + encodeURIComponent(token) : u);
+const APPS_PENGAWAS = "https://cikguhap.github.io/laporan-pengawas/", HALA = { "pengawas-notis": "notis", "pengawas-harian": "harian", "pengawas-mingguan": "mingguan", "pengawas-laporan": "rekod", "pengawas-petugas": "pasukan" };
+const alamat = (u, kod) => {
+  if (kod === "pengawas-notis" && !u) u = APPS_PENGAWAS;
+  if (!u || !/^pengawas-/.test(kod) || !/^https:\/\//.test(u)) return u;
+  if (/\/laporan-pengawas(\/|#|\?|$)/.test(u)) return u.includes("#") ? u : u + "#" + HALA[kod];
+  return token ? u + (u.includes("#") ? "&" : "#") + "t=" + encodeURIComponent(token) : u;
+};
 function paparFail(unit, info) {
   el("subjek").textContent = unit; el("failBilik").textContent = info ? info.nama : ""; el("failBilik").hidden = !info; document.querySelector(".folder").style.setProperty("--warna", WARNA_UNIT[unit] || (info && info.warna) || "#1d4e89");
-  el("failNota").textContent = unit.startsWith("Laporan") ? "Isi laporan anda. Laporan Harian dan Mingguan digabungkan dalam Laporan pengawas di Unit Pengawas." : "Data daripada laporan MyDisiplin, disusun mengikut unit.";
+  el("failNota").textContent = unit === "Notis Salah Laku" ? "Satu notis bagi setiap murid. Notis dihantar terus kepada guru disiplin dan dimasukkan ke dalam Laporan Harian." : unit.startsWith("Laporan") ? "Isi laporan anda. Laporan Harian dan Mingguan digabungkan dalam Laporan pengawas di Unit Pengawas." : "Data daripada laporan MyDisiplin, disusun mengikut unit.";
   let tiada = false; const L = (PAUTAN[unit] || []).map((p, j) => {
     const v = /^(rokok|ponteng|gaduh|sahsiah)-(statistik|senarai)$/.exec(p.kod), b = document.createElement(v ? "button" : "a"); b.className = "btn" + (j === 0 ? " utama" : ""); b.textContent = p.tajuk;
     if (v) { b.type = "button"; b.onclick = () => paparData(v[1], v[2], unit); return b; }

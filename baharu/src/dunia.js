@@ -11,8 +11,8 @@ import { ikonLukis } from './ikon.js';
 
 const PI = Math.PI, HURUF = '"Segoe UI", Roboto, sans-serif';
 const NEON = { disiplin: '#6fb1ff', pengawas: '#ffc06b' };
-const NEON_UNIT = { 'Unit Rokok': '#ff7b72', 'Unit Ponteng': '#ffa463', 'Unit Gaduh': '#ff7fb4', 'Unit Sahsiah': '#5fe39a', 'Unit Pengawas': '#6fb1ff', 'Laporan Harian': '#5cd6ee', 'Laporan Mingguan': '#b79bff' };
-const IKON = { 'Unit Rokok': 'rokok', 'Unit Ponteng': 'ponteng', 'Unit Gaduh': 'gaduh', 'Unit Sahsiah': 'sahsiah', 'Unit Pengawas': 'pengawas', 'Laporan Harian': 'harian', 'Laporan Mingguan': 'mingguan' };
+const NEON_UNIT = { 'Unit Rokok': '#ff7b72', 'Unit Ponteng': '#ffa463', 'Unit Gaduh': '#ff7fb4', 'Unit Sahsiah': '#5fe39a', 'Unit Pengawas': '#6fb1ff', 'Notis Salah Laku': '#ffc95c', 'Laporan Harian': '#5cd6ee', 'Laporan Mingguan': '#b79bff' };
+const IKON = { 'Unit Rokok': 'rokok', 'Unit Ponteng': 'ponteng', 'Unit Gaduh': 'gaduh', 'Unit Sahsiah': 'sahsiah', 'Unit Pengawas': 'pengawas', 'Notis Salah Laku': 'notis', 'Laporan Harian': 'harian', 'Laporan Mingguan': 'mingguan' };
 const bulat = (w, h, d, m, x, y, z, r = 0.02) => jejaring(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), m, x, y, z);
 const silinder = (r1, r2, h, m, x, y, z, n = 28) => jejaring(new T.CylinderGeometry(r1, r2, h, n), m, x, y, z);
 const kump = (induk, x, z, ry = 0, y = 0) => { const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry; induk.add(g); return g; };
@@ -224,10 +224,8 @@ export async function bina(s) {
       permaidani(g, 0, 0.55, 8.7, 3.7, ['#46566b', '#d8d2c4', '#7d93ab', '#b98a62', '#5f7288', '#2f3b4c'], 47); pasu(g, -w2 + 0.5, 0.62, 0.9, 3); pasu(g, w2 - 0.5, 3.4, 1, 27);
     },
     pengawas(g, w2, d2) {
-      rakBuku(g, -3.45, -d2 + 0.18, 0, 1.4, 71); papanGabus(g, w2 - 0.005, 1.62, -0.7, -PI / 2, 1.9, 1.1, 21); permaidani(g, -1.75, 0.35, 3.1, 2.5, ['#6a5a48', '#e2d6bf', '#a88453', '#c8b48f', '#4d5a68'], 59);
-      // Almari simpanan berpintu enam
-      const a = kump(g, 3.35, -d2 + 0.24); a.add(kotak(1.5, 1.9, 0.42, M.arang, 0, 0.97, 0)); for (let i = 0; i < 6; i++) { const x = (i % 3 - 1) * 0.49, y = i < 3 ? 0.5 : 1.43; a.add(bulat(0.47, 0.9, 0.018, bahan({ color: '#8b96a1', roughness: 0.4, metalness: 0.5 }), x, y, 0.216, 0.006), kotak(0.014, 0.1, 0.02, M.keluli, x + 0.17, y, 0.234, false)); for (let k = 0; k < 4; k++) a.add(kotak(0.16, 0.007, 0.004, M.gelap, x, y + 0.27 + k * 0.03, 0.2265, false)); }
-      bayang(g, 3.35, -d2 + 0.3, 2, 1); halang.pengawas.push({ x1: 2.6, x2: 4.1, z1: -d2, z2: -d2 + 0.45 }, { x1: -4.2, x2: -2.75, z1: -d2, z2: -d2 + 0.35 }); halangKam(g, 1.5, 2, 0.5, 3.35, -d2 + 0.25); halangKam(g, 1.45, 2.3, 0.4, -3.45, -d2 + 0.2); mejaPengawas(g); pasu(g, -w2 + 0.45, 2.85, 0.85, 8); pasu(g, w2 - 0.45, 2.85, 0.85, 15);
+      papanGabus(g, w2 - 0.005, 1.62, -0.7, -PI / 2, 1.9, 1.1, 21); permaidani(g, -1.75, 0.35, 3.1, 2.5, ['#6a5a48', '#e2d6bf', '#a88453', '#c8b48f', '#4d5a68'], 59);
+      mejaPengawas(g); pasu(g, -w2 + 0.45, 2.85, 0.85, 8); pasu(g, w2 - 0.45, 2.85, 0.85, 15);
     },
   };
 

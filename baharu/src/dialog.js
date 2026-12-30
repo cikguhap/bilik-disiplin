@@ -18,7 +18,7 @@ var TUGAS = {
     'Unit Ponteng': 'Unit Ponteng memantau kehadiran: ponteng sekolah, ponteng kelas dan datang lewat. Kami menghubungi ibu bapa apabila corak ponteng mula kelihatan.',
     'Unit Gaduh': 'Unit Gaduh mengendalikan kes pergaduhan, buli dan salah laku yang melibatkan keselamatan murid. Setiap kes direkod bersama saksi dan tindakan yang diambil.',
     'Unit Sahsiah': 'Unit Sahsiah membimbing akhlak dan kekemasan murid: pakaian seragam, rambut, adab dan tingkah laku harian.',
-    'Unit Pengawas': 'Unit Pengawas menyelaras Lembaga Pengawas. Laporan Harian dan Laporan Mingguan dari Bilik Pengawas digabungkan menjadi Laporan pengawas di sini.',
+    'Unit Pengawas': 'Unit Pengawas menyelaras Lembaga Pengawas. Notis Salah Laku, Laporan Harian dan Laporan Mingguan dari Bilik Pengawas digabungkan menjadi Laporan pengawas di sini.',
   },
   SIFAT = { redzuan: 'tegas', daniel: 'kelakar', martha: 'mesra', eliya: 'semangat', saniy: 'tegas', rusyaidi: 'tenang', erni: 'mesra', amyrah: 'tenang', henry: 'semangat', nurul: 'kelakar' },
   KHAS = {
@@ -90,7 +90,7 @@ var TUGAS = {
       'Murid yang berubah ke arah lebih baik patut dipuji. Pujian juga sebahagian daripada sahsiah.',
     ],
     'Unit Pengawas': [
-      'Pengawas mengisi Laporan Harian dan Laporan Mingguan di Bilik Pengawas. Kami semak setiap Jumaat.',
+      'Pengawas mengisi Notis Salah Laku, Laporan Harian dan Laporan Mingguan di Bilik Pengawas. Kami semak setiap Jumaat.',
       'Pengawas yang baik bukan yang paling garang, tetapi yang paling boleh dipercayai.',
       'Jadual bertugas pengawas dikemas kini setiap bulan dalam senarai petugas pengawas.',
     ],
@@ -178,6 +178,7 @@ const SINONIM = {
   'Unit Gaduh': ['unit gaduh', 'gaduh', 'bergaduh', 'pergaduhan', 'buli', 'membuli', 'bertumbuk'],
   'Unit Sahsiah': ['unit sahsiah', 'sahsiah', 'akhlak', 'adab', 'kemas', 'kekemasan', 'rambut', 'pakaian', 'uniform'],
   'Unit Pengawas': ['unit pengawas', 'pengawas', 'lembaga pengawas', 'ketua pengawas'],
+  'Notis Salah Laku': ['notis salah laku', 'salah laku', 'notis'],
   'Laporan Harian': ['laporan harian', 'harian'],
   'Laporan Mingguan': ['laporan mingguan', 'mingguan'],
 };
@@ -211,6 +212,7 @@ export const PAUTAN = {
     { kod: 'pengawas-laporan', tajuk: 'Laporan pengawas' },
     { kod: 'pengawas-petugas', tajuk: 'Senarai petugas pengawas dan unit pengawas' },
   ],
+  'Notis Salah Laku': [{ kod: 'pengawas-notis', tajuk: 'Isi notis salah laku' }],
   'Laporan Harian': [{ kod: 'pengawas-harian', tajuk: 'Isi laporan harian' }],
   'Laporan Mingguan': [{ kod: 'pengawas-mingguan', tajuk: 'Isi laporan mingguan' }],
 };
